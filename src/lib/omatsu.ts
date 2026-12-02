@@ -481,8 +481,6 @@ export const interviews: OmatsuInterview[] = [
       '飯積神社祭礼・大谷太鼓台。父と自分と息子が同じ台に立った日のことから、担い手が減るなかで受け入れる側にできることまで伺いました。',
     thumbnail: '/images/omatsu/interviews/toshin-giken/main.jpg',
     date: '2026-09-26',
-    // 先方確認中のため限定公開（URLを知っている人だけ）。公開時はこの行を消す。
-    hidden: true,
   },
 ];
 
