@@ -210,8 +210,8 @@ function grantDeadline(g: Grant): string | null {
       </div>
     </section>
 
-    <!-- 法人サポーター -->
-    {supporters.length > 0 && (
+    <!-- 法人サポーター（流れる帯は3社以上になったら出す） -->
+    {supporters.length >= 3 && (
       <section class="supporters-section">
         <div class="container">
           <h2>法人サポーター</h2>

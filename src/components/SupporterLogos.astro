@@ -1,27 +1,38 @@
 ---
-// 法人サポーターのロゴを無限ループで流すスライダー
-// ロゴをクリックすると /donation/corporate 内のその企業の紹介へスクロール
+// 法人サポーターのロゴを、右から左へ流し続ける帯。
+// ・ロゴを押すと、その企業のインタビュー記事（/supporters/〇〇）へ移る
+// ・ロゴ画像が無い企業は、社名を文字で出す
+// ・2社以下のときは流さず、真ん中に並べる（同じ社名ばかりが流れるのを防ぐ）
 import { getCollection } from 'astro:content';
 
 const supporters = (await getCollection('supporters'))
   .filter((s) => s.data.published)
   .sort((a, b) => a.data.order - b.data.order);
 
-// シームレスなループのため2セット並べる
-const loop = supporters.length > 0 ? [...supporters, ...supporters] : [];
+const flows = supporters.length >= 3;
+// 幅の広い画面でも途切れないよう、1組が8枚以上になるまで繰り返す
+const times = flows ? Math.ceil(8 / supporters.length) : 1;
+const oneSet = Array.from({ length: times }, () => supporters).flat();
+// 継ぎ目なく流すため、同じ組を2つ並べて1組ぶん動かす
+const items = flows ? [...oneSet, ...oneSet] : oneSet;
+// 読み上げやキーボード操作の対象は、最初の1回だけにする
+const isCopy = (i: number) => i >= supporters.length;
 ---
 
 {supporters.length > 0 && (
-  <div class="logo-marquee">
-    <div class="logo-track">
-      {loop.map((s) => (
+  <div class:list={['logo-marquee', { flows }]}>
+    <div class="logo-track" style={`--sec:${oneSet.length * 4.5}s`}>
+      {items.map((s, i) => (
         <a
-          class="logo-item"
+          class:list={['logo-item', { copy: isCopy(i) }]}
           href={`/supporters/${s.id}`}
-          aria-label={s.data.name}
-          title={s.data.name}
+          title={`${s.data.name}のインタビューを読む`}
+          aria-hidden={isCopy(i) ? 'true' : undefined}
+          tabindex={isCopy(i) ? -1 : undefined}
         >
-          <img src={s.data.logo} alt={s.data.name} loading="lazy" />
+          {s.data.logo
+            ? <img src={s.data.logo} alt={s.data.name} />
+            : <span class="logo-name">{s.data.name}</span>}
         </a>
       ))}
     </div>
@@ -29,48 +40,52 @@ const loop = supporters.length > 0 ? [...supporters, ...supporters] : [];
 )}
 
 <style>
-  .logo-marquee {
-    overflow: hidden;
-    width: 100%;
-    padding: 10px 0;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-  }
-  .logo-track {
-    display: flex;
-    width: max-content;
-    align-items: center;
-    animation: logo-scroll 25s linear infinite;
-  }
-  .logo-marquee:hover .logo-track { animation-play-state: paused; }
+  .logo-marquee { width: 100%; overflow: hidden; padding: 6px 0 10px; }
+  .logo-track { display: flex; flex-wrap: wrap; justify-content: center; row-gap: 16px; }
 
   .logo-item {
     flex: 0 0 auto;
-    margin-right: 56px; /* gapではなくmarginで、2セットの幅を正確に揃える（シームレスループ） */
+    width: 240px;
+    height: 104px;
+    margin: 0 10px;
+    padding: 16px 20px;
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 64px;
-    opacity: 0.92;
-    transition: opacity 0.3s ease, transform 0.3s ease;
+    background: #fff;
+    border: 1px solid #d0e8f0;
+    border-radius: 14px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
-  .logo-item:hover { opacity: 1; transform: translateY(-2px); }
-  .logo-item img {
-    height: 54px;      /* 明示的な高さ（SVGでも0サイズにならないように） */
-    width: auto;
-    max-width: 200px;
-    object-fit: contain;
-    display: block;
+  .logo-item:hover { transform: translateY(-3px); box-shadow: 0 6px 14px rgba(26, 53, 71, 0.14); }
+  .logo-item:focus-visible { outline: 3px solid var(--color-accent); outline-offset: -3px; }
+  .logo-item img { max-width: 100%; max-height: 100%; width: auto; height: 100%; object-fit: contain; }
+  .logo-name { color: #1a3547; font-size: 1.1rem; font-weight: 700; line-height: 1.4; text-align: center; word-break: auto-phrase; }
+
+  @media (max-width: 600px) {
+    .logo-item { width: 190px; height: 88px; margin: 0 7px; padding: 12px 14px; }
+    .logo-name { font-size: 1rem; }
   }
 
-  @keyframes logo-scroll {
-    from { transform: translateX(0); }
-    to   { transform: translateX(-50%); } /* 2セットのうち1セット分だけ動かす */
+  /* 動きを減らす設定の人には流さず、並べて見せる */
+  @media (prefers-reduced-motion: no-preference) {
+    .flows {
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    }
+    .flows .logo-track {
+      width: max-content;
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      animation: logo-scroll var(--sec) linear infinite;
+    }
+    .flows:hover .logo-track,
+    .flows:focus-within .logo-track { animation-play-state: paused; }
   }
-
-  /* アニメーションを控える設定の環境では折り返し表示 */
   @media (prefers-reduced-motion: reduce) {
-    .logo-track { animation: none; flex-wrap: wrap; justify-content: center; row-gap: 16px; }
-    .logo-item { filter: none; opacity: 1; }
+    .copy { display: none; }
+  }
+  @keyframes logo-scroll {
+    to { transform: translateX(-50%); }
   }
 </style>

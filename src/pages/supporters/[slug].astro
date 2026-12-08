@@ -14,16 +14,18 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
+const hero = d.hero ?? d.thumbnail;
+const plainTitle = d.title?.replace(/\n/g, '');
 ---
 
-<Layout title={`${d.name}｜法人サポーターインタビュー`} description={d.title || `${d.name}の法人サポーターインタビュー`}>
+<Layout title={`${d.name}｜法人サポーターインタビュー`} description={plainTitle || `${d.name}の法人サポーターインタビュー`}>
   <Header />
 
   <main>
     <article class="article">
-      {d.thumbnail && (
+      {hero && (
         <div class="article-hero">
-          <img src={d.thumbnail} alt={d.name} />
+          <img src={hero} alt={d.name} />
         </div>
       )}
 
@@ -32,7 +34,7 @@ const d = entry.data;
         {d.title && <h1 class="article-title">{d.title}</h1>}
 
         <div class="article-company">
-          <img src={d.logo} alt={d.name} class="article-logo" />
+          {d.logo && <img src={d.logo} alt={d.name} class="article-logo" />}
           <div>
             <p class="article-company-name">{d.name}</p>
             {d.interviewees && <p class="article-people">{d.interviewees}</p>}
@@ -58,11 +60,12 @@ const d = entry.data;
 <style>
   .article-hero {
     width: 100%;
-    max-height: 420px;
+    max-width: 960px;
+    margin: 0 auto;
     overflow: hidden;
     background: #eef4f6;
   }
-  .article-hero img { width: 100%; height: auto; display: block; object-fit: cover; }
+  .article-hero img { width: 100%; aspect-ratio: 16 / 9; height: auto; display: block; object-fit: cover; object-position: center 15%; }
 
   .article-container {
     max-width: 760px;
@@ -71,7 +74,7 @@ const d = entry.data;
   }
 
   .article-label {
-    font-size: 0.8rem;
+    font-size: 1rem;
     font-weight: 700;
     color: var(--color-accent);
     letter-spacing: 0.08em;
@@ -82,6 +85,7 @@ const d = entry.data;
     line-height: 1.5;
     color: #1a3547;
     margin: 0 0 24px;
+    white-space: pre-line; /* 見出しの改行をそのまま出す */
   }
 
   .article-company {
@@ -94,17 +98,25 @@ const d = entry.data;
   }
   .article-logo { height: 48px; max-width: 150px; width: auto; object-fit: contain; }
   .article-company-name { font-weight: 700; color: #1a3547; margin: 0; }
-  .article-people { font-size: 0.85rem; color: #5a7080; margin: 2px 0 0; }
-  .article-url { font-size: 0.8rem; color: #2a8aaa; word-break: break-all; }
+  .article-people { font-size: 1rem; color: #5a7080; margin: 2px 0 0; }
+  .article-url { font-size: 1rem; color: #2a8aaa; word-break: break-all; }
 
   /* 本文（長文の読み物）タイポグラフィ */
-  .article-body { color: #2f4048; line-height: 2; font-size: 1rem; }
+  .article-body { color: #2f4048; line-height: 2; font-size: 1.06rem; }
   .article-body :global(h2) {
     font-size: 1.25rem; color: #1a3547; margin: 40px 0 14px;
     padding-left: 12px; border-left: 4px solid var(--color-primary);
   }
   .article-body :global(h3) { font-size: 1.05rem; color: #2a8aaa; margin: 28px 0 10px; }
   .article-body :global(p) { margin: 0 0 20px; }
+  .article-body :global(.q) { font-weight: 700; color: #20738f; margin-bottom: 10px; }
+  .article-body :global(.who) { font-weight: 700; color: #1a3547; margin-right: 0.6em; }
+  .article-body :global(.note) { font-size: 1rem; color: #5a7080; background: #f6f8f9; border-radius: 10px; padding: 10px 14px; line-height: 1.8; }
+  .article-body :global(.lead) { color: #1a3547; background: #f4fafc; border-radius: 12px; padding: 18px 20px; margin-bottom: 28px; }
+  .article-body :global(.credit) { color: #5a7080; margin-top: 36px; }
+  .article-body :global(figure) { margin: 28px 0; }
+  .article-body :global(figure img) { width: 100%; margin: 0; }
+  .article-body :global(figcaption) { color: #5a7080; font-size: 1rem; margin-top: 6px; }
   .article-body :global(ul), .article-body :global(ol) { padding-left: 1.4rem; margin: 0 0 20px; }
   .article-body :global(li) { margin-bottom: 8px; }
   .article-body :global(strong) { color: #1a3547; background: linear-gradient(transparent 60%, rgba(94,199,212,0.3) 60%); }
@@ -119,10 +131,10 @@ const d = entry.data;
     display: flex; justify-content: space-between; align-items: center;
     flex-wrap: wrap; gap: 12px; margin-top: 48px; padding-top: 24px; border-top: 1px solid #e6eef1;
   }
-  .article-back { color: #5a7080; font-size: 0.9rem; }
+  .article-back { color: #5a7080; font-size: 1rem; }
   .article-cta {
     background: var(--color-primary); color: #fff; font-weight: 700;
-    padding: 12px 28px; border-radius: 999px; font-size: 0.92rem;
+    padding: 12px 28px; border-radius: 999px; font-size: 1rem;
   }
   .article-cta:hover { background: #4baab3; color: #fff; }
 
