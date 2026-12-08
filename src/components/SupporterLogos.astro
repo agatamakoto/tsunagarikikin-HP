@@ -1,6 +1,7 @@
 ---
 // 法人サポーターのロゴを、右から左へ流し続ける帯。
 // ・ロゴを押すと、その企業のインタビュー記事（/supporters/〇〇）へ移る
+// ・記事がまだの企業（article: false）は、押しても動かない
 // ・ロゴ画像が無い企業は、社名を文字で出す
 // ・2社以下のときは流さず、真ん中に並べる（同じ社名ばかりが流れるのを防ぐ）
 import { getCollection } from 'astro:content';
@@ -22,19 +23,22 @@ const isCopy = (i: number) => i >= supporters.length;
 {supporters.length > 0 && (
   <div class:list={['logo-marquee', { flows }]}>
     <div class="logo-track" style={`--sec:${oneSet.length * 4.5}s`}>
-      {items.map((s, i) => (
-        <a
+      {items.map((s, i) => {
+        const Tag = s.data.article ? 'a' : 'div';
+        return (
+        <Tag
           class:list={['logo-item', { copy: isCopy(i) }]}
-          href={`/supporters/${s.id}`}
-          title={`${s.data.name}のインタビューを読む`}
+          href={s.data.article ? `/supporters/${s.id}` : undefined}
+          title={s.data.article ? `${s.data.name}のインタビューを読む` : undefined}
           aria-hidden={isCopy(i) ? 'true' : undefined}
-          tabindex={isCopy(i) ? -1 : undefined}
+          tabindex={s.data.article && isCopy(i) ? -1 : undefined}
         >
           {s.data.logo
             ? <img src={s.data.logo} alt={s.data.name} />
             : <span class="logo-name">{s.data.name}</span>}
-        </a>
-      ))}
+        </Tag>
+        );
+      })}
     </div>
   </div>
 )}
@@ -57,7 +61,7 @@ const isCopy = (i: number) => i >= supporters.length;
     border-radius: 14px;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
-  .logo-item:hover { transform: translateY(-3px); box-shadow: 0 6px 14px rgba(26, 53, 71, 0.14); }
+  a.logo-item:hover { transform: translateY(-3px); box-shadow: 0 6px 14px rgba(26, 53, 71, 0.14); }
   .logo-item:focus-visible { outline: 3px solid var(--color-accent); outline-offset: -3px; }
   .logo-item img { max-width: 100%; max-height: 100%; width: auto; height: 100%; object-fit: contain; }
   .logo-name { color: #1a3547; font-size: 1.1rem; font-weight: 700; line-height: 1.4; text-align: center; word-break: auto-phrase; }

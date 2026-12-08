@@ -7,7 +7,7 @@ import Footer from '../../components/Footer.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
-  const supporters = (await getCollection('supporters')).filter((s) => s.data.published);
+  const supporters = (await getCollection('supporters')).filter((s) => s.data.published && s.data.article);
   return supporters.map((s) => ({ params: { slug: s.id }, props: { entry: s } }));
 }
 

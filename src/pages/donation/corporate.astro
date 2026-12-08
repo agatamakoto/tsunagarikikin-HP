@@ -9,6 +9,8 @@ import { getCollection } from 'astro:content';
 const supporters = (await getCollection('supporters'))
   .filter((s) => s.data.published)
   .sort((a, b) => a.data.order - b.data.order);
+// 記事のカードは、記事を公開している企業だけ
+const interviews = supporters.filter((s) => s.data.article);
 ---
 
 <Layout title="法人サポーター制度" description="えひめ西条つながり基金の法人サポーター制度。CSR・SDGs活動として、地域課題解決に直接貢献できる仕組みです。">
@@ -176,11 +178,11 @@ const supporters = (await getCollection('supporters'))
       </section>
 
       <!-- 法人サポーターインタビュー（カード） -->
-      {supporters.length > 0 && (
+      {interviews.length > 0 && (
         <section class="corp-section">
           <h2 class="section-title">法人サポーターインタビュー</h2>
           <div class="interview-cards">
-            {supporters.map((s) => (
+            {interviews.map((s) => (
               <a class="interview-card" href={`/supporters/${s.id}`}>
                 <div class="interview-card-thumb">
                   {s.data.thumbnail

@@ -14,6 +14,7 @@ const supporters = defineCollection({
     interviewees: z.string().optional(), // 語り手（例：杉原 淳一 × 深井 龍之介）
     url: z.string().optional(),          // 企業サイトのURL（任意）
     order: z.number().default(999),      // 表示順（小さいほど先）
+    article: z.boolean().default(true),  // 記事があるか。false なら帯に社名（ロゴ）だけを出す
     published: z.boolean().default(true),// 公開する/しない
   }),
 });
