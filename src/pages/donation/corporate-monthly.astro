@@ -103,6 +103,9 @@ import Footer from '../../components/Footer.astro';
 
         <label class="field-label">クレジットカード<em>必須</em></label>
         <div id="card-element"></div>
+        <label class="field-label" for="card-name">カード名義（ローマ字）<em>必須</em></label>
+        <input type="text" id="card-name" autocomplete="cc-name" autocapitalize="characters" spellcheck="false" placeholder="TARO YAMADA">
+        <p class="note card-name-note">カードに書かれているお名前を、ローマ字で入力してください。お申し込みのあと、カード会社の本人確認の画面が出ることがあります。</p>
 
         <button type="submit" id="tmc-submit" class="submit-btn">この内容で申し込む</button>
         <div class="msg" id="tmc-msg"></div>
@@ -126,10 +129,37 @@ import Footer from '../../components/Footer.astro';
   const prefSelect = document.getElementById("tmc-pref");
   PREFECTURES.forEach((p) => { const o = document.createElement("option"); o.value = p; o.textContent = p; prefSelect.appendChild(o); });
 
-  const payjp = window.Payjp(PAYJP_PUBLIC_KEY);
+  const payjp = window.Payjp(PAYJP_PUBLIC_KEY, { threeDSecureWorkflow: "iframe" });
   const elements = payjp.elements();
   const card = elements.create("card");
   card.mount("#card-element");
+
+  // 3Dセキュア（カード会社の本人確認）。カード名義とメールアドレスを渡す必要がある
+  function cardHolderName() {
+    return document.getElementById("card-name").value
+      .replace(/[Ａ-Ｚａ-ｚ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+      .replace(/[\s\u3000]+/g, " ").trim().toUpperCase();
+  }
+  const CARD_NAME_OK = /^[A-Z][A-Z .'-]{1,44}$/;
+  async function createTdsToken(email) {
+    let t;
+    try {
+      t = await payjp.createToken(card, { three_d_secure: true, card: { name: cardHolderName(), email } });
+    } catch (e) {
+      // 本人確認の画面を×で閉じたときなど
+      return { error: "カード会社の本人確認が終わる前に画面が閉じられました。もう一度、申し込みのボタンを押してください。" };
+    }
+    if (t.error) {
+      const code = String(t.error.code || "");
+      if (code.indexOf("three_d_secure") >= 0 || code === "not_in_three_d_secure_flow")
+        return { error: "カード会社の本人確認が完了しませんでした。もう一度お試しいただくか、別のカードをご利用ください。" };
+      return { error: "カード情報を確認してください：" + t.error.message };
+    }
+    const st = t.card && t.card.three_d_secure_status;
+    if (st && st !== "verified" && st !== "attempted")
+      return { error: "カード会社の本人確認が完了しませんでした。もう一度お試しいただくか、別のカードをご利用ください。" };
+    return { id: t.id };
+  }
 
   const form = document.getElementById("tmc-form");
   const msg = document.getElementById("tmc-msg");
@@ -198,10 +228,11 @@ import Footer from '../../components/Footer.astro';
     if (!payload.phone) { show("err", "電話番号を入力してください。"); return; }
     if (!payload.zip || !payload.prefecture || !payload.address) { show("err", "所在地を入力してください（寄付金控除の証明書発行に必要です）。"); return; }
 
+    if (!CARD_NAME_OK.test(cardHolderName())) { show("err", "カード名義をローマ字で入力してください（例：TARO YAMADA）。"); return; }
     submit.disabled = true; submit.textContent = "処理中…";
     try {
-      const t = await payjp.createToken(card);
-      if (t.error) { show("err", "カード情報を確認してください：" + t.error.message); return; }
+      const t = await createTdsToken(payload.email);
+      if (t.error) { show("err", t.error); return; }
       payload.token = t.id;
 
       const res = await fetch(DONATION_API_URL, {
@@ -278,6 +309,7 @@ import Footer from '../../components/Footer.astro';
   .radio-inline label { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; cursor: pointer; }
 
   #card-element { padding: 12px; border: 1px solid #d5dde0; border-radius: 12px; background: var(--color-white); }
+  .note.card-name-note { font-size: 0.9rem; color: var(--color-dark); }
   .hidden { display: none; }
 
   .submit-btn {

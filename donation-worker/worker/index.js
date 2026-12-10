@@ -174,6 +174,16 @@ export default {
     if (!env.PAYJP_SECRET_KEY) return json({ error: "サーバー設定エラー（鍵未設定）" }, 500, cors);
     const payjp = makePayjp(env.PAYJP_SECRET_KEY);
 
+    // ===== 3Dセキュア（カード会社の本人確認）の確認 =====
+    // サイトのフォームはトークン作成時に3Dセキュアを行う（PAY.JPの「トークン作成時の3Dセキュア」）。
+    // 本人確認が済んだトークン（verified／attempted）だけを、決済・カード登録に使う。
+    // 継続寄付は、この最初のカード登録で本人確認すれば、毎月・毎年の引き落としでは不要（PAY.JPの導入指針）。
+    const tok = await payjp("/tokens/" + encodeURIComponent(token), null, "GET");
+    if (!tok.ok) return json({ error: "カード情報を確認できませんでした。もう一度お試しください" }, 400, cors);
+    const tds = tok.data && tok.data.card ? tok.data.card.three_d_secure_status : null;
+    if (tds !== "verified" && tds !== "attempted")
+      return json({ error: "カード会社の本人確認（3Dセキュア）が完了していません。ページを読み込み直して、もう一度お試しください" }, 400, cors);
+
     // ===== 単発寄付（都度寄付）: 顧客・定期課金を作らず、その場で1回だけ課金 =====
     if (donationType === "onetime") {
       const chargeParams = {
