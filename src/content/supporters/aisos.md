@@ -66,7 +66,7 @@ published: true
 
 <figure><img src="/images/supporters/aisos/ramen.jpg" loading="lazy" alt="鉄鍋で出される味噌ラーメンとチャーシュー、ご飯"><figcaption>鉄鍋で熱々のまま届くラーメン</figcaption></figure>
 
-<figure><img src="/images/supporters/aisos/chahan.jpg" loading="lazy" alt="分厚いチャーシューがのったチャーハン"><figcaption><strong class="pick">事務局 安形のイチオシ</strong>チャーシューチャーハン</figcaption></figure>
+<figure><img src="/images/supporters/aisos/chahan.jpg" loading="lazy" alt="分厚いちゃーしゅうがのったチャーハン"><figcaption><strong class="pick">事務局 安形のイチオシ</strong>ちゃーしゅうチャーハン</figcaption></figure>
 
 <h2>しあわせラーメン道</h2>
 
