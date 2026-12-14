@@ -3,8 +3,7 @@ name: アイソス株式会社
 title: |-
   すべての人に
   相等しく幸せになってほしい
-# ロゴ画像をいただいたら、次の行の「#」を外す（それまでは社名の文字で表示される）
-# logo: /images/supporters/aisos/logo.png
+logo: /images/supporters/aisos/logo.png
 hero: /images/supporters/aisos/main.jpg
 thumbnail: /images/supporters/aisos/group.jpg
 interviewees: 代表取締役 田中 修司さん × えひめ西条つながり基金 事務局長 安形・事務局 石水
