@@ -46,6 +46,12 @@ export interface Grant {
   url?: string;              // 外部リンク（microCMSで作ったページのURL）
 }
 
+// 寄付を集めている事業（事業指定助成）かどうか。リンク先が寄付サイト「コングラント」なら true。
+// true は「寄付を受付中」、false は「助成の応募を受付中」として表示を分ける
+export function isDonationProject(grant: Grant): boolean {
+  return /^https?:\/\/(www\.)?congrant\.com\//.test(grant.url ?? '');
+}
+
 // 5. 活動レポート (reports)
 export interface Report {
   id: string;

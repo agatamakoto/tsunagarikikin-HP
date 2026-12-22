@@ -22,6 +22,7 @@ export default defineConfig({
       // 記入例のページと、限定公開のインタビュー記事は検索結果に出さない
       filter: (page) =>
         !page.includes('/supporters/sample-') &&
+        !page.endsWith('escf.jp/news/') &&
         !hiddenInterviewPaths.some((path) => page.includes(path)),
       serialize: (item) => {
         // 募集中の案内なので、OMATSU-RebootCAMP は更新頻度と優先度を上げる

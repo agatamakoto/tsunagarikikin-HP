@@ -5,7 +5,7 @@ import Header from '../components/Header.astro';
 import QuestionFlow from '../components/QuestionFlow.astro';
 import Footer from '../components/Footer.astro';
 import SupporterLogos from '../components/SupporterLogos.astro';
-import { client } from '../lib/microcms';
+import { client, isDonationProject } from '../lib/microcms';
 import type { News, Statistic, Project, Report, Grant } from '../lib/microcms';
 import { getCollection } from 'astro:content';
 
@@ -45,6 +45,28 @@ try {
   });
 } catch (e) {}
 
+// 「寄付を集めている事業」と「助成の応募を受け付けている事業」を分けて見せる
+const grantGroups = [
+  {
+    items: openGrants.filter(isDonationProject),
+    title: '寄付を受け付けている事業',
+    lead: '応援したい事業を選んで、ご寄付いただけます。',
+    badge: '寄付受付中',
+    dateLabel: '寄付の受付終了',
+    moreHref: '/donation',
+    moreLabel: '寄付の方法を見る',
+  },
+  {
+    items: openGrants.filter((g) => !isDonationProject(g)),
+    title: '現在募集中の助成事業',
+    lead: '地域課題の解決に取り組む団体の皆さまへ、助成プログラムを実施しています。',
+    badge: '募集中',
+    dateLabel: '応募締切',
+    moreHref: '/support',
+    moreLabel: '助成プログラム一覧を見る',
+  },
+].filter((group) => group.items.length > 0);
+
 function grantDeadline(g: Grant): string | null {
   if (!g.deadline) return null;
   // ビルド環境（GitHub Actions）はUTCのため、timeZoneを指定しないと日付が1日ずれる
@@ -74,14 +96,14 @@ function grantDeadline(g: Grant): string | null {
       <QuestionFlow />
     </div>
 
-    <!-- 現在募集中の助成事業 -->
-    {openGrants.length > 0 && (
+    <!-- 寄付を受け付けている事業／募集中の助成事業 -->
+    {grantGroups.map((group) => (
       <section class="grants-section">
         <div class="container">
-          <h2>現在募集中の助成事業</h2>
-          <p class="grants-lead">地域課題の解決に取り組む団体の皆さまへ、助成プログラムを実施しています。</p>
+          <h2>{group.title}</h2>
+          <p class="grants-lead">{group.lead}</p>
           <div class="grants-grid">
-            {openGrants.map((grant) => {
+            {group.items.map((grant) => {
               const deadline = grantDeadline(grant);
               const href = grant.url || '/support';
               const external = /^https?:\/\//.test(href) && !href.includes('escf.jp');
@@ -95,11 +117,11 @@ function grantDeadline(g: Grant): string | null {
                     {grant.image
                       ? <img src={grant.image.url} alt={grant.title} />
                       : <div class="grant-image-placeholder"></div>}
-                    <span class="grant-badge">募集中</span>
+                    <span class="grant-badge">{group.badge}</span>
                   </div>
                   <div class="grant-body">
                     <h3>{grant.title}</h3>
-                    {deadline && <p class="grant-deadline">応募締切：{deadline}</p>}
+                    {deadline && <p class="grant-deadline">{group.dateLabel}：{deadline}</p>}
                     <span class="link-arrow">詳しく見る →</span>
                   </div>
                 </a>
@@ -108,11 +130,11 @@ function grantDeadline(g: Grant): string | null {
           </div>
 
           <div class="view-all">
-            <a href="/support" class="view-all-button">助成プログラム一覧を見る</a>
+            <a href={group.moreHref} class="view-all-button">{group.moreLabel}</a>
           </div>
         </div>
       </section>
-    )}
+    ))}
 
     <!-- 現在進行中のプロジェクト -->
     <section class="projects-section">

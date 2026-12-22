@@ -3,7 +3,7 @@
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { client } from '../lib/microcms';
+import { client, isDonationProject } from '../lib/microcms';
 import type { Grant } from '../lib/microcms';
 
 let grantsList: Grant[] = [];
@@ -19,6 +19,9 @@ function statusLabel(grant: Grant): string | null {
   const s = Array.isArray(grant.status) ? grant.status[0] : (grant.status as unknown as string);
   return s || null;
 }
+
+// 寄付を集めている事業だけのときは「募集中」ではなく「寄付受付中」と見せる
+const onlyDonation = openGrants.length > 0 && openGrants.every(isDonationProject);
 ---
 
 <Layout title="助成や支援を受ける" description="つながり基金の助成や伴走支援プログラムについて">
@@ -36,12 +39,12 @@ function statusLabel(grant: Grant): string | null {
         </div>
 
         <!-- 募集中 -->
-        <h3 class="grants-subheading">現在募集中</h3>
+        <h3 class="grants-subheading">{onlyDonation ? '寄付を受け付けている事業' : '現在募集中'}</h3>
         {openGrants.length > 0 ? (
           <div class="grants-group" id="open-grants">
             <div class="card-grid">
               {openGrants.map((grant, i) => {
-                const label = statusLabel(grant);
+                const label = isDonationProject(grant) ? '寄付受付中' : statusLabel(grant);
                 const Tag = grant.url ? 'a' : 'article';
                 return (
                   <Tag
