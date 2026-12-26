@@ -16,6 +16,11 @@ const supporters = defineCollection({
     order: z.number().default(999),      // 表示順（小さいほど先）
     article: z.boolean().default(true),  // 記事があるか。false なら帯に社名（ロゴ）だけを出す
     published: z.boolean().default(true),// 公開する/しない
+    // 記事を公開した日（例：date: '2026-12-23'）。書くと /interviews.xml に載り、
+    // 基金のFacebook・Instagram・Xに自動で流れる。書かなければ流れない
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    summary: z.string().optional(),      // SNSに添える短い紹介文（任意）
+    sns_image: z.string().optional(),    // Instagram用の画像。JPEG・横長1.91:1〜縦長4:5。無いときは hero を使う
   }),
 });
 
