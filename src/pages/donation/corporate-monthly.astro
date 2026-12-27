@@ -84,9 +84,9 @@ import Footer from '../../components/Footer.astro';
         <label class="field-label" for="tmc-mailing">郵送物の送付先<small>（所在地と異なる場合のみ・任意）</small></label>
         <textarea id="tmc-mailing" placeholder="所在地と異なる送付先がある場合にご記入ください"></textarea>
 
-        <label class="field-label">広報物・お礼状等への法人名の掲載</label>
+        <label class="field-label">広報物・お礼状等への法人名の掲載<em>必須</em></label>
         <div class="radio-inline">
-          <label><input type="radio" name="tmc-publicity" value="no" checked>掲載を希望しない</label>
+          <label><input type="radio" name="tmc-publicity" value="no">掲載を希望しない</label>
           <label><input type="radio" name="tmc-publicity" value="yes">掲載を希望する</label>
         </div>
 
@@ -217,7 +217,7 @@ import Footer from '../../components/Footer.astro';
       prefecture: document.getElementById("tmc-pref").value,
       address: document.getElementById("tmc-address").value.trim(),
       mailingAddress: document.getElementById("tmc-mailing").value.trim(),
-      publicity: (form.querySelector('input[name="tmc-publicity"]:checked') || {}).value || "no",
+      publicity: (form.querySelector('input[name="tmc-publicity"]:checked') || {}).value || "",
       referral: document.getElementById("tmc-referral").value,
     };
 
@@ -227,6 +227,7 @@ import Footer from '../../components/Footer.astro';
     if (!payload.email) { show("err", "メールアドレスを入力してください。"); return; }
     if (!payload.phone) { show("err", "電話番号を入力してください。"); return; }
     if (!payload.zip || !payload.prefecture || !payload.address) { show("err", "所在地を入力してください（寄付金控除の証明書発行に必要です）。"); return; }
+    if (!payload.publicity) { show("err", "法人名の掲載を「希望する」「希望しない」のどちらかから選んでください。"); return; }
 
     if (!CARD_NAME_OK.test(cardHolderName())) { show("err", "カード名義をローマ字で入力してください（例：TARO YAMADA）。"); return; }
     submit.disabled = true; submit.textContent = "処理中…";
