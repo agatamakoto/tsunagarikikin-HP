@@ -83,9 +83,9 @@ import { BANK_TRANSFER } from '../../lib/donationConfig';
           <label class="field-label" for="to-mailing">郵送物の送付先<small>（上記と異なる場合のみ・任意）</small></label>
           <textarea id="to-mailing" placeholder="ご住所と異なる送付先がある場合にご記入ください"></textarea>
 
-          <label class="field-label">広報物・お礼状等へのお名前の掲載</label>
+          <label class="field-label">広報物・お礼状等へのお名前の掲載<em>必須</em></label>
           <div class="radio-inline">
-            <label><input type="radio" name="to-publicity" value="no" checked>掲載を希望しない</label>
+            <label><input type="radio" name="to-publicity" value="no">掲載を希望しない</label>
             <label><input type="radio" name="to-publicity" value="yes">掲載を希望する</label>
           </div>
         </div>
@@ -292,11 +292,12 @@ import { BANK_TRANSFER } from '../../lib/donationConfig';
       payload.prefecture = document.getElementById("to-pref").value;
       payload.address = document.getElementById("to-address").value.trim();
       payload.mailingAddress = document.getElementById("to-mailing").value.trim();
-      payload.publicity = (form.querySelector('input[name="to-publicity"]:checked') || {}).value || "no";
+      payload.publicity = (form.querySelector('input[name="to-publicity"]:checked') || {}).value || "";
 
       if (!payload.name || !payload.kana) { show("err", "お名前・フリガナを入力してください。"); return; }
       if (!payload.phone) { show("err", "電話番号を入力してください。"); return; }
       if (!payload.zip || !payload.prefecture || !payload.address) { show("err", "ご住所を入力してください（寄付金控除の証明書発行に必要です）。"); return; }
+      if (!payload.publicity) { show("err", "お名前の掲載を「希望する」「希望しない」のどちらかから選んでください。"); return; }
     }
 
     if (payMethod !== "bank" && !CARD_NAME_OK.test(cardHolderName())) { show("err", "カード名義をローマ字で入力してください（例：TARO YAMADA）。"); return; }
